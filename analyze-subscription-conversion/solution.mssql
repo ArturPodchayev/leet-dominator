@@ -1,0 +1,13 @@
+/* Write your T-SQL query statement below */
+WITH RESULT AS (Select user_id, ROUND(avg(activity_duration*1.00), 2) AS trial_avg_duration
+FROM UserActivity
+Where activity_type = 'free_trial'
+GROUP BY user_id)
+
+Select F.user_id, R.trial_avg_duration, F.paid_avg_duration
+FROM (Select user_id, ROUND(avg(activity_duration*1.00), 2) AS paid_avg_duration
+FROM UserActivity
+Where activity_type = 'paid'
+GROUP BY user_id) AS F
+INNER JOIN RESULT AS R ON F.user_id = R.user_id
+ORDER BY user_id asc

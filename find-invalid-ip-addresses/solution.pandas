@@ -1,0 +1,6 @@
+import pandas as pd
+
+def find_invalid_ips(logs: pd.DataFrame) -> pd.DataFrame:
+    pattern = r'^((0{1}|1\d{0,2}|2\d{0,1}|2[0-4]\d|25[0-5]|[3-9]\d{0,1})\.){3}(0{1}|1\d{0,2}|2\d{0,1}|2[0-4]\d|25[0-5]|[3-9]\d{0,1})'
+    grouped = logs['ip'].value_counts().to_frame(name='invalid_count').reset_index()
+    return grouped[~grouped['ip'].str.match(pattern)].sort_values(by=['invalid_count', 'ip'], ascending=False)

@@ -1,0 +1,44 @@
+-- Sol_1(Simple and working)
+-- WITH cte AS (
+--     SELECT 
+--         log_id,
+--         ip,
+--         STRING_TO_ARRAY(ip, '.') AS parts
+--     FROM logs
+-- )
+-- SELECT
+--     ip,
+--     COUNT(log_id) AS invalid_count
+-- FROM cte
+-- WHERE 
+--     ARRAY_LENGTH(parts, 1) <> 4
+--     OR (LENGTH(parts[1]) > 1 AND LEFT(parts[1], 1) = '0') OR NULLIF(parts[1], '')::int NOT BETWEEN 0 AND 255 OR parts[1] = ''
+--     OR (LENGTH(parts[2]) > 1 AND LEFT(parts[2], 1) = '0') OR NULLIF(parts[2], '')::int NOT BETWEEN 0 AND 255 OR parts[2] = ''
+--     OR (LENGTH(parts[3]) > 1 AND LEFT(parts[3], 1) = '0') OR NULLIF(parts[3], '')::int NOT BETWEEN 0 AND 255 OR parts[3] = ''
+--     OR (LENGTH(parts[4]) > 1 AND LEFT(parts[4], 1) = '0') OR NULLIF(parts[4], '')::int NOT BETWEEN 0 AND 255 OR parts[4] = ''
+-- GROUP BY ip
+-- ORDER BY invalid_count DESC, ip DESC;
+
+-- Sol_2 - Optemised:
+WITH grouped_ips AS (
+    SELECT 
+        ip,
+        COUNT(*) AS invalid_count,
+        string_to_array(ip, '.') AS octets
+    FROM logs
+    GROUP BY ip
+)
+SELECT 
+    ip,
+    invalid_count
+FROM grouped_ips
+WHERE 
+    array_length(octets, 1) IS DISTINCT FROM 4
+    OR EXISTS (
+        SELECT 1
+        FROM unnest(octets) AS o
+        WHERE NULLIF(o, '') IS NULL
+           OR (length(o) > 1 AND left(o, 1) = '0')
+           OR NULLIF(o, '')::int NOT BETWEEN 0 AND 255
+    )
+ORDER BY invalid_count DESC, ip DESC;

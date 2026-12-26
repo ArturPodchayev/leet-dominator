@@ -1,0 +1,13 @@
+-- Write your PostgreSQL query statement below
+with helper as (
+    select customer_id,
+        sum(case when transaction_type = 'purchase' then 1 else 0 end) as purchases,
+        max(transaction_date) - min(transaction_date) as active_period,
+        sum(case when transaction_type = 'refund' then 1 else 0 end) as refunds
+    from customer_transactions
+    group by customer_id
+)
+
+select customer_id from helper
+where purchases > 2 and active_period >= 30 and refunds::numeric / (purchases + refunds)::numeric * 100 < 20
+order by customer_id
